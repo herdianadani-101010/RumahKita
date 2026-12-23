@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<title>Rumah Kita</title>
+<meta name="description" content="Aplikasi rumah tangga bersama untuk suami dan istri.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#101936">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="app.css">
+</head><body>
+<header id="top"><div class="in">
+  <h1 id="judul">Rumah Kita</h1>
+  <button class="ib" data-a="view" data-id="atur" aria-label="Pengaturan" id="btn-atur"></button>
+</div></header>
+<div id="demo-bar" hidden><div class="in"><span id="demo-teks">Mode contoh: datanya rekaan dan tidak disimpan.</span> <button data-a="demo-off" id="demo-off">Pakai data kita</button></div></div>
+<div id="info" class="info" role="status" hidden></div>
+
+<main>
+<section id="v-muat"><div class="in tulang" aria-hidden="true"><i></i><i></i><i></i><i></i></div><p class="muat" role="status">Membuka data rumah…</p></section>
+
+<section id="v-masuk" hidden>
+  <div class="potret" role="img" aria-label="Ayah, ibu dan tiga anak duduk di bangku taman depan rumah, memandang matahari terbenam"></div>
+  <div class="sambut"><div class="in"><h2>Satu Tempat untuk Urusan Rumah Berdua</h2><p>Uang, struk, jadwal dan obrolan penting. Semua dalam satu tempat.</p></div></div>
+  <div id="f-masuk" class="in kolom">
+    <p id="m-ket" role="status"></p>
+    <button type="button" class="btn google" data-a="masuk-google" id="m-google"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59A14.5 14.5 0 0 1 9.77 24c0-1.6.27-3.14.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Masuk dengan Google</button>
+    <button type="button" class="btn" data-a="muat-ulang" id="m-ulang" hidden>Coba lagi</button>
+    <button type="button" class="btn lunak" data-a="keluar" id="m-keluar" hidden>Pakai akun lain</button>
+    <button type="button" class="btn lunak" data-a="demo-on">Lihat contoh dulu</button>
+    <p class="moto">One Home, One Story, One Family</p>
+  </div>
+</section>
+
+<section id="v-awal" hidden>
+  <div class="potret" role="img" aria-label="Ayah, ibu dan tiga anak duduk di bangku taman depan rumah, memandang matahari terbenam"></div>
+  <div class="sambut"><div class="in"><h2>Satu Tempat untuk Urusan Rumah Berdua</h2><p>Uang, struk, jadwal dan obrolan penting. Semua dalam satu tempat.</p></div></div>
+  <form id="f-awal" class="in kolom">
+    <label>Nama suami<input id="aw-s" required maxlength="30" autocomplete="off"></label>
+    <label>Nama istri<input id="aw-i" required maxlength="30" autocomplete="off"></label>
+    <fieldset><legend>HP ini dipakai oleh</legend><div class="seg"><label><input type="radio" name="aw-r" id="aw-rs" value="s" checked><span>Suami</span></label><label><input type="radio" name="aw-r" id="aw-ri" value="i"><span>Istri</span></label></div></fieldset>
+    <label>Uang tunai sekarang<input id="aw-tunai" class="uang" inputmode="numeric" placeholder="Rp0" autocomplete="off"></label>
+    <label>Nama bank<input id="aw-nb" maxlength="30" placeholder="Misalnya BCA" autocomplete="off"></label>
+    <label>Saldo rekening<input id="aw-bank" class="uang" inputmode="numeric" placeholder="Rp0" autocomplete="off"></label>
+    <p class="salah" id="aw-err" role="alert"></p>
+    <button class="btn" id="aw-ok"></button>
+    <button type="button" class="btn lunak" data-a="demo-on" id="aw-demo">Lihat contoh dulu</button>
+    <p class="moto">One Home, One Story, One Family</p>
+  </form>
+</section>
+
+<section id="v-beranda" hidden>
+  <div class="senja" aria-hidden="true"></div>
+  <div class="in sapa" id="s-sapa"></div>
+  <div class="in" id="s-hero"></div>
+  <div class="in">
+    <div class="aksi" id="s-aksi"></div>
+    <form id="f-cepat" class="cepat"><input id="cepat" aria-label="Catat cepat" placeholder="Beli sayur 50rb" autocomplete="off" enterkeyhint="done"><button class="btn" id="cepat-ok">Catat</button></form>
+    <div id="s-arus"></div>
+    <div class="dua"><div id="s-perlu"></div><div id="s-baru"></div></div>
+  </div>
+</section>
+
+<section id="v-uang" hidden>
+  <div class="sub"><div class="in scroll" id="s-utab" role="tablist"></div></div>
+  <div class="in">
+    <div id="s-bulan"></div>
+    <div id="u-cari" class="saring"><label class="cari"><span id="ic-cari"></span><input id="cari" type="search" placeholder="Cari transaksi" aria-label="Cari transaksi"></label>
+      <select id="fil-siapa" aria-label="Saring pencatat"></select><select id="fil-kat" aria-label="Saring kategori"></select></div>
+    <div id="s-uang"></div>
+  </div>
+</section>
+
+<section id="v-kalender" hidden><div class="in dua kal"><div id="s-kal"></div><div id="s-agenda"></div></div></section>
+
+<section id="v-diskusi" hidden>
+  <div class="in" id="s-topik"></div>
+  <div id="ruang" hidden>
+    <div class="in" id="s-pesan"></div>
+    <form id="f-pesan"><div class="in"><div id="p-foto" hidden></div><div class="tulis"><button type="button" class="ib" data-a="pesan-foto" id="p-kamera" aria-label="Lampirkan foto"></button><textarea id="pesan" rows="1" maxlength="2000" placeholder="Tulis pesan" aria-label="Tulis pesan"></textarea><button class="ib isi" id="p-kirim" aria-label="Kirim"></button></div></div></form>
+  </div>
+</section>
+
+<section id="v-rumah" hidden>
+  <div class="sub"><div class="in scroll" id="s-rtab" role="tablist"></div></div>
+  <div class="in">
+    <form id="f-belanja" class="cepat" hidden><input id="barang" aria-label="Barang yang mau dibeli" placeholder="Beras 5 kg" maxlength="120" autocomplete="off"><button class="btn" id="barang-ok">Tambah</button></form>
+    <div id="s-rumah"></div>
+  </div>
+</section>
+
+<section id="v-atur" hidden><div class="in" id="s-atur"></div></section>
+</main>
+
+<nav id="nav" hidden></nav>
+<dialog id="lembar" aria-labelledby="l-judul"></dialog>
+<dialog id="besar" aria-label="Foto"><button class="ib" data-a="besar-tutup" aria-label="Tutup foto" id="b-tutup"></button><img alt="Foto bukti"></dialog>
+<div id="toast" role="status" hidden></div>
+<input type="file" id="berkas" accept="image/*" hidden><input type="file" id="jepret" accept="image/*" capture="environment" hidden>
+<script src="supabase.js"></script><script src="pengaturan.js"></script><script src="awan.js"></script>
+<script src="icons.js"></script><script src="inti.js"></script><script src="contoh.js"></script><script src="app.js"></script>
+</body></html>
