@@ -2,8 +2,9 @@
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ik=n=>`<svg class="k" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]||ICON.tag}</svg>`;
 const num=v=>Number.isFinite(+v)?+v:0;
-const rp=n=>{n=Math.round(num(n));return(n<0?'-':'')+'Rp'+Math.abs(n).toLocaleString('id-ID')};
-const singkat=n=>{const a=Math.abs(n);const f=(x,u)=>(n<0?'-':'')+'Rp'+x.toLocaleString('id-ID',{maximumFractionDigits:1})+u;return a>=1e9?f(a/1e9,' M'):a>=1e6?f(a/1e6,' jt'):a>=1e4?f(a/1e3,' rb'):rp(n)};
+let MATA='Rp'; // awalan mata uang, dari Pengaturan
+const rp=n=>{n=Math.round(num(n));return(n<0?'-':'')+MATA+Math.abs(n).toLocaleString('id-ID')};
+const singkat=n=>{const a=Math.abs(n);const f=(x,u)=>(n<0?'-':'')+MATA+x.toLocaleString('id-ID',{maximumFractionDigits:1})+u;return a>=1e9?f(a/1e9,' M'):a>=1e6?f(a/1e6,' jt'):a>=1e4?f(a/1e3,' rb'):rp(n)};
 const angka=s=>+String(s||'').replace(/\D/g,'').slice(0,13);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 
@@ -26,11 +27,11 @@ const namaTgl=s=>{if(!sahTgl(s))return'';const n=selisih(kini(),s);if(n===0)retu
 const KAT_OUT=[['makan','Makan & dapur','makan'],['belanja','Belanja rumah','belanja'],['listrik','Listrik, air, internet','listrik'],['transport','Transport & bensin','transport'],['anak','Anak','anak'],['sekolah','Sekolah','sekolah'],['sehat','Kesehatan','sehat'],['cicilan','Cicilan & utang','cicilan'],['sosial','Sosial & ibadah','sosial'],['hiburan','Hiburan & jalan','hiburan'],['pakaian','Pakaian','pakaian'],['perbaikan','Servis & perbaikan','perbaikan'],['lain','Lainnya','lain']];
 const KAT_IN=[['gaji','Gaji','gaji'],['usaha','Usaha','usaha'],['bonus','Bonus & THR','bonus'],['hadiah','Hadiah','bonus'],['lainin','Lainnya','lain']];
 // Pengaruh tiap jenis transaksi ke saldo dompet. Hanya in/out yang dihitung sebagai pemasukan/pengeluaran.
-const EFEK={in:1,out:-1,move:-1,save:-1,take:1,back:1,lend:-1,borrow:1};
-const JENIS={move:'Pindah dompet',save:'Nabung',take:'Ambil tabungan',back:'Piutang dibayar',lend:'Meminjamkan',borrow:'Terima pinjaman'};
+const EFEK={in:1,out:-1,move:-1,save:-1,take:1,back:1,lend:-1,borrow:1,aset:-1,jual:1,kepri:-1,daripri:1};
+const JENIS={move:'Pindah dompet',save:'Nabung',take:'Ambil tabungan',back:'Piutang dibayar',lend:'Meminjamkan',borrow:'Terima pinjaman',aset:'Beli aset',jual:'Jual aset',kepri:'Ke uang pribadi',daripri:'Dari uang pribadi'};
 
 /* ---- data di memori ---- */
-const KOL=['config','members','wallets','cats','budgets','bills','debts','goals','events','topics','shop','tasks','care','memories','notes'];
+const KOL=['config','members','wallets','cats','budgets','bills','debts','goals','events','topics','shop','tasks','care','memories','notes','aset','rutin','pos','links','kartu','refleksi','pribadi','totalpri'];
 const EMBER=['tx','chat']; // satu dokumen per bulan per orang, berisi banyak baris
 const D={};let datar={};
 const kosongkan=()=>{for(const k of[...KOL,...EMBER])D[k]={};datar={}};kosongkan();
@@ -43,21 +44,29 @@ const dompetAktif=()=>isi('wallets').filter(w=>!w.arc).sort((a,b)=>num(a.at)-num
 const jumlah=(ym,type,f)=>TX().reduce((n,t)=>t.type===type&&String(t.date).startsWith(ym)&&(!f||f(t))?n+num(t.amt):n,0);
 const katSemua=type=>[...(type==='in'?KAT_IN:KAT_OUT).map(([id,name,icon])=>({id,name,icon})),...isi('cats').filter(c=>c.type===type).sort((a,b)=>num(a.at)-num(b.at)).map(c=>({id:c.id,name:c.name,icon:'tag',arc:c.arc}))];
 const kat=(id,type)=>katSemua(type).find(c=>c.id===id)||{id,name:'Lainnya',icon:'lain'};
+// Rentang tanggal anggaran. Bulan ini selalu berarti periode yang sedang berjalan.
+const awalPeriode=()=>Math.min(28,Math.max(1,num(D.config.home?.tglAwal)||1));
+const rentang=ym=>{const h=awalPeriode(),mundur=+kini().slice(8)<h?-1:0,a=geserBln(ym+'-01',mundur).slice(0,8)+p2(h);return[a,geser(geserBln(a,1),-1)]};
+const jumlahAntara=(a,b,type,f)=>TX().reduce((n,t)=>t.type===type&&t.date>=a&&t.date<=b&&(!f||f(t))?n+num(t.amt):n,0);
 const terkumpul=id=>TX().reduce((n,t)=>t.ref===id?n+(t.type==='save'?1:t.type==='take'?-1:0)*num(t.amt):n,0);
 const terbayar=id=>TX().reduce((n,t)=>t.ref===id&&(t.type==='out'||t.type==='back')?n+num(t.amt):n,0);
 
 // Kejadian berulang di rentang [a,b]
 function ulangan(e,a,b){const r=[],hari=tgl(e.date).getDate();if(!sahTgl(e.date))return r;
   if(!e.rep){if(e.date>=a&&e.date<=b)r.push(e.date);return r}
-  if(e.rep==='w'){let s=e.date;if(s<a)s=geser(s,Math.ceil(selisih(s,a)/7)*7);for(;s<=b;s=geser(s,7))r.push(s);return r}
+  if(e.rep==='w'||e.rep==='d'){const l=e.rep==='w'?7:1;let s=e.date;if(s<a)s=geser(s,Math.ceil(selisih(s,a)/l)*l);for(;s<=b;s=geser(s,l))r.push(s);return r}
   const st=e.rep==='y'?12:1,A=tgl(a),E=tgl(e.date);let k=Math.max(0,Math.floor(((A.getFullYear()-E.getFullYear())*12+A.getMonth()-E.getMonth())/st));
   for(;;k++){const s=geserBln(e.date,k*st,hari);if(s>b)break;if(s>=a)r.push(s)}return r}
 const lunas=(b,d)=>TX().some(t=>t.ref===b.id&&t.per===d.slice(0,7));
+// Transaksi rutin: yang otomatis dicatat sendiri, yang manual muncul sebagai pengingat
+const sudahRutin=(x,d)=>TX().some(t=>t.rut===x.id&&t.rper===d);
+const jadwalRutin=(x,a,b)=>ulangan(x,a,b).filter(d=>d>=(x.sejak||'')&&(x.auto?d>kini():!sudahRutin(x,d)));
 const servisLagi=c=>c.last&&num(c.months)>0?geserBln(c.last,num(c.months)):'';
 function agenda(a,b){const r=[];
   for(const e of isi('events'))for(const d of ulangan(e,a,b))r.push({d,t:e.time||'',k:'ev',ic:'kal',id:e.id,n:e.title,s:e.place||'',who:e.who});
   for(const x of isi('bills'))for(const d of ulangan(x,a,b))if(!lunas(x,d))r.push({d,t:'',k:'bill',ic:'tagihan',id:x.id,n:x.name,s:rp(x.amt)});
   for(const x of isi('debts')){const s=num(x.total)-terbayar(x.id);if(sahTgl(x.due)&&s>0&&x.due>=a&&x.due<=b)r.push({d:x.due,t:'',k:'debt',ic:'utang',id:x.id,n:(x.kind==='h'?'Utang ke ':'Piutang ')+x.who,s:'Sisa '+rp(s)})}
+  for(const x of isi('rutin'))for(const d of jadwalRutin(x,a,b))r.push({d,t:'',k:'rutin',ic:'ulang',id:x.id,n:x.note||JENIS[x.type]||'Transaksi rutin',s:rp(x.amt)+(x.auto?', tercatat otomatis':'')});
   for(const x of isi('tasks'))if(!x.done&&sahTgl(x.due)&&x.due>=a&&x.due<=b)r.push({d:x.due,t:'',k:'task',ic:'tugas',id:x.id,n:x.title,s:'Tugas',who:x.who});
   for(const x of isi('care')){const d=servisLagi(x);if(d&&d>=a&&d<=b)r.push({d,t:'',k:'care',ic:'servis',id:x.id,n:'Servis '+x.name,s:num(x.km)&&num(x.kmEvery)?'atau di km '+(num(x.km)+num(x.kmEvery)).toLocaleString('id-ID'):''})}
   const w=D.config.home?.wed;if(sahTgl(w))for(const d of ulangan({date:w,rep:'y'},a,b)){const n=+d.slice(0,4)-+w.slice(0,4);if(n>0)r.push({d,t:'',k:'wed',ic:'cinta',id:'wed',n:`Ulang tahun pernikahan ke-${n}`,s:''})}
@@ -102,5 +111,7 @@ const Simpan={
     do doc=[awalan,ym,siapa,n++].filter(Boolean).join('~');while(D[k][doc]&&JSON.stringify(D[k][doc]).length>150000);
     const p=k+'/'+doc,b={at:Date.now(),by:siapa,...item};
     return urut(p,async g=>{if(await g.ada(p))await g.update(p,{items:{[id]:b}});else await g.set(p,{...kepala,items:{[id]:b}})}).then(()=>({id,_doc:doc}))},
+  // Banyak baris sekaligus ke satu dokumen tetap, dipakai impor dan transaksi rutin
+  kumpulan:(k,doc,items)=>urut(k+'/'+doc,async g=>{const p=k+'/'+doc;if(await g.ada(p))await g.update(p,{items});else await g.set(p,{items})}),
   ubahBaris:(k,t,d)=>urut(k+'/'+t._doc,g=>g.update(k+'/'+t._doc,{items:{[t.id]:d}})),
 };

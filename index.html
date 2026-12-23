@@ -9,10 +9,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="logo-192.png" type="image/png">
 <link rel="apple-touch-icon" href="logo-penuh-512.png">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=2">
 </head><body>
 <header id="top"><div class="in">
   <h1 id="judul">Rumah Kita</h1>
+  <button class="ib" data-a="cari-buka" aria-label="Cari di semua data" id="btn-cari" hidden></button>
+  <button class="ib" data-a="lonceng" aria-label="Pemberitahuan" id="btn-lonceng" hidden></button>
   <button class="ib" data-a="view" data-id="atur" aria-label="Pengaturan" id="btn-atur"></button>
 </div></header>
 <div id="demo-bar" hidden><div class="in"><span id="demo-teks">Mode contoh: datanya rekaan dan tidak disimpan.</span> <button data-a="demo-off" id="demo-off">Pakai data kita</button></div></div>
@@ -68,7 +70,7 @@
   <div class="in">
     <div id="s-bulan"></div>
     <div id="u-cari" class="saring"><label class="cari"><span id="ic-cari"></span><input id="cari" type="search" placeholder="Cari transaksi" aria-label="Cari transaksi"></label>
-      <select id="fil-siapa" aria-label="Saring pencatat"></select><select id="fil-kat" aria-label="Saring kategori"></select></div>
+      <select id="fil-siapa" aria-label="Saring pencatat"></select><select id="fil-kat" aria-label="Saring kategori"></select><select id="fil-dom" aria-label="Saring dompet"></select><select id="fil-pos" aria-label="Saring pos" hidden></select></div>
     <div id="s-uang"></div>
   </div>
 </section>
@@ -97,8 +99,10 @@
 <nav id="nav" hidden></nav>
 <dialog id="lembar" aria-labelledby="l-judul"></dialog>
 <dialog id="besar" aria-label="Foto"><button class="ib" data-a="besar-tutup" aria-label="Tutup foto" id="b-tutup"></button><img alt="Foto bukti"></dialog>
+<dialog id="kunci" aria-labelledby="k-judul"></dialog>
 <div id="toast" role="status" hidden></div>
-<input type="file" id="berkas" accept="image/*" hidden><input type="file" id="jepret" accept="image/*" capture="environment" hidden>
-<script src="supabase.js"></script><script src="pengaturan.js"></script><script src="awan.js"></script>
-<script src="icons.js"></script><script src="inti.js"></script><script src="contoh.js"></script><script src="app.js"></script>
+<input type="file" id="berkas" accept="image/*" hidden><input type="file" id="jepret" accept="image/*" capture="environment" hidden><input type="file" id="berkas-data" accept=".json,.csv,.txt,application/json,text/csv" hidden>
+<script src="supabase.js"></script><script src="pengaturan.js?v=2"></script><script src="awan.js?v=2"></script>
+<script src="icons.js?v=2"></script><script src="inti.js?v=2"></script><script src="contoh.js?v=2"></script><script src="app.js?v=2"></script>
+<script src="uang.js?v=2"></script><script src="berdua.js?v=2"></script><script src="lain.js?v=2"></script>
 </body></html>

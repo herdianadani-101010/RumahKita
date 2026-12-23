@@ -22,6 +22,8 @@ const awan=(()=>{
     sb.auth.onAuthStateChange(j=>{if(j==='SIGNED_OUT')location.reload()});
   };
   w.login=async()=>{cek(await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:alamat(),queryParams:{prompt:'select_account'}}}))};
+  // Lupa PIN: sesi di HP ini dihapus walau sedang tanpa sinyal
+  w.lupakan=async()=>{await sb.auth.signOut({scope:'local'}).catch(()=>{});for(const k of Object.keys(localStorage))if(/^sb-/.test(k))localStorage.removeItem(k)};
   w.keluar=async()=>{await sb.auth.signOut({scope:'local'});location.reload()};
 
   /* ---- data ---- */
@@ -54,18 +56,26 @@ const awan=(()=>{
   const KOSONG='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',tautan={};let minta=new Set;
   async function buatTautan(){const ids=[...minta];minta=new Set;
     try{const r=cek(await sb.storage.from(BUCKET).createSignedUrls(ids,UMUR));
-      for(const x of r){if(!x.signedUrl){delete tautan[x.path];continue}tautan[x.path]={u:x.signedUrl,t:Date.now()};for(const im of document.querySelectorAll(`img[data-foto="${x.path}"]`))im.src=x.signedUrl}}
+      for(const x of r){if(!x.signedUrl){delete tautan[x.path];continue}tautan[x.path]={u:x.signedUrl,t:Date.now()};for(const im of document.querySelectorAll(`[data-foto="${x.path}"]`))im.src=x.signedUrl}}
     catch(e){console.error(e);for(const i of ids)delete tautan[i]}}
   w.foto=id=>{const c=tautan[id];if(c?.u&&Date.now()-c.t<(UMUR-3600)*1000)return c.u;
     if(!c||c.u){tautan[id]={};if(!minta.size)setTimeout(buatTautan,30);minta.add(id)}return KOSONG};
-  const assets={async upload(b){const id=crypto.randomUUID();cek(await sb.storage.from(BUCKET).upload(id,b,{contentType:'image/jpeg',cacheControl:'31536000'}));return{id}}};
+  const assets={async upload(b){const id=crypto.randomUUID();cek(await sb.storage.from(BUCKET).upload(id,b,{contentType:(b.type||'image/jpeg').split(';')[0],cacheControl:'31536000'}));return{id}}};
 
   /* ---- anggota ---- */
   w.muatIzin=async()=>{w.izin=cek(await sb.from('izin').select('email,utama').order('dibuat'))};
   w.undang=async email=>{const{error}=await sb.from('izin').insert({email});if(error&&error.code!=='23505')cek({error});await w.muatIzin()};
   w.cabut=async email=>{cek(await sb.from('izin').delete().eq('email',email));await w.muatIzin()};
 
-  const downloads={async save({filename,data}){const u=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000)}};
+  /* ---- notifikasi HP: langganan perangkat ini, dikirim oleh fungsi "kabar" ---- */
+  const fungsi=async b=>{const{data,error}=await sb.functions.invoke('kabar',{body:b});if(error)throw error;return data};
+  w.kabari=b=>w.keadaan==="masuk"?fungsi({aksi:'kirim',...b}).catch(e=>console.warn('kabar',e?.message)):null;
+  w.kunciKabar=async()=>(await fungsi({aksi:'kunci'})).kunci;
+  w.simpanLangganan=async s=>{const j=s.toJSON();cek(await sb.rpc('langgan',{p_endpoint:j.endpoint,p_kunci:j.keys}))};
+  w.hapusLangganan=async e=>cek(await sb.from('langganan').delete().eq('endpoint',e));
+  w.susul=()=>susul();
+
+  const downloads={async save({filename,data,type='text/csv'}){const u=URL.createObjectURL(new Blob([data],{type:type+';charset=utf-8'})),a=document.createElement('a');a.href=u;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000)}};
   const layanan={db,assets,downloads,user:{id:async()=>orang.id,can:async()=>true}};
   w.use=async n=>n==='downloads'||w.keadaan==='masuk'?layanan[n]||null:null;
   return w})();

@@ -7,3 +7,11 @@ Aplikasi rumah tangga bersama untuk suami dan istri. HTML, CSS dan JavaScript bi
 - `pengaturan.js`: alamat project dan kunci publishable Supabase. Jangan menaruh kunci secret di repo ini.
 - `awan.js`: sambungan ke Supabase. `inti.js`: perhitungan dan penyimpanan. `app.js`: tampilan dan formulir.
 - `supabase.js`: salinan supabase-js 2.121.0.
+
+## Tahap 2
+
+- `uang.js`, `berdua.js`, `lain.js`: fitur tambahan, dimuat setelah `app.js`. `nyala()` dipanggil di akhir `lain.js`.
+- `database/002-fitur-lengkap.sql` dan `003-jadwal-notifikasi.sql`: dijalankan setelah `skema.sql`.
+- `fungsi/kabar`: Edge Function pengirim notifikasi (tanpa verifikasi JWT bawaan, karena memeriksa sendiri). Kuncinya dibuat otomatis dan tersimpan di `privat.kabar`.
+- `sw.js`: hanya untuk notifikasi, tidak menyimpan halaman.
+- Koleksi `pribadi` hanya bisa dibaca akun pemiliknya; id dokumennya diawali id akun.
