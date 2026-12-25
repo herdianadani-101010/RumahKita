@@ -70,6 +70,7 @@ const awan=(()=>{
   /* ---- notifikasi HP: langganan perangkat ini, dikirim oleh fungsi "kabar" ---- */
   const fungsi=async b=>{const{data,error}=await sb.functions.invoke('kabar',{body:b});if(error)throw error;return data};
   w.kabari=b=>w.keadaan==="masuk"?fungsi({aksi:'kirim',...b}).catch(e=>console.warn('kabar',e?.message)):null;
+  w.tele=(aksi,b)=>fungsi({aksi:'tele-'+aksi,...b});
   w.kunciKabar=async()=>(await fungsi({aksi:'kunci'})).kunci;
   w.simpanLangganan=async s=>{const j=s.toJSON();cek(await sb.rpc('langgan',{p_endpoint:j.endpoint,p_kunci:j.keys}))};
   w.hapusLangganan=async e=>cek(await sb.from('langganan').delete().eq('endpoint',e));

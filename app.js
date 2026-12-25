@@ -303,7 +303,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const id=e.target.id;
   if(id==='f-cepat'){const s=$('cepat').value.trim();if(!s)return $('cepat').focus();const{amt,note,cat,type,date}=bacaCepat(s);buka('tx',{d:{type,amt,note,cat,date}});$('cepat').value=''}
   if(id==='f-belanja'){const i=$('barang'),s=i.value.trim();if(!s)return;i.value='';i.focus();Simpan.baru('shop',{name:s,by:st.aku}).catch(x=>{if(!i.value)i.value=s;gagal(x)})}
   if(id==='f-izin'){const i=$('izin-email'),m=i.value.trim().toLowerCase();awan.undang(m).then(()=>{i.value='';gambar();toast(m+' sudah boleh masuk')}).catch(gagal)}
-  if(id==='f-kota')simpanKota($('kota').value.trim()).catch(gagal);if(id==='f-pesan')kirimPesan();if(id==='f-awal')mulai()});
+  if(id==='f-tele')simpanTele();if(id==='f-kota')simpanKota($('kota').value.trim()).catch(gagal);if(id==='f-pesan')kirimPesan();if(id==='f-awal')mulai()});
 async function kirimPesan(){const i=$('pesan'),t=i.value.trim(),f=fotoPesan,r=st.ruang,k=$('p-kirim');if(!t&&!f||k.disabled)return;k.disabled=true;
   try{const photo=f?(G.contoh?URL.createObjectURL(f):(await assets.upload(f)).id):null;st.gulir=true;await Simpan.baris('chat',r,st.aku,{t,photo},{topic:r});if(!G.contoh)awan.kabari({judul:nm(st.aku),isi:t||'Mengirim foto',tujuan:'diskusi'});if(i.value.trim()===t)i.value='';i.style.height='';if(fotoPesan===f){fotoPesan=null;$('p-foto').hidden=true}}catch(e){gagal(e)}finally{k.disabled=false}}
 document.addEventListener('input',e=>{const t=e.target;

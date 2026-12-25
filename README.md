@@ -11,7 +11,8 @@ Aplikasi rumah tangga bersama untuk suami dan istri. HTML, CSS dan JavaScript bi
 ## Tahap 2
 
 - `uang.js`, `berdua.js`, `lain.js`: fitur tambahan, dimuat setelah `app.js`. `nyala()` dipanggil di akhir `lain.js`.
-- `database/002-fitur-lengkap.sql` dan `003-jadwal-notifikasi.sql`: dijalankan setelah `skema.sql`.
+- `database/002-fitur-lengkap.sql` dan `003-jadwal-notifikasi.sql` (lalu `004-telegram.sql`): dijalankan setelah `skema.sql`.
 - `fungsi/kabar`: Edge Function pengirim notifikasi (tanpa verifikasi JWT bawaan, karena memeriksa sendiri). Kuncinya dibuat otomatis dan tersimpan di `privat.kabar`.
+- `database/004-telegram.sql` dan `fungsi/kabar/telegram.js`: kabar isian baru ke bot Telegram masing-masing. Token dan chat ID diisi dari Pengaturan, tersimpan di `privat.telegram`, tidak pernah di repo ini. Uang pribadi tidak dikirim.
 - `sw.js`: hanya untuk notifikasi, tidak menyimpan halaman.
 - Koleksi `pribadi` hanya bisa dibaca akun pemiliknya; id dokumennya diawali id akun.
